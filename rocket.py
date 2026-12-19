@@ -1,4 +1,4 @@
-
+"erdm!"
 import math
 import sys
 import random
@@ -62,8 +62,8 @@ class Rocket(QWidget):
         self.tab_was_down = tab_down
         self.thrusting = Qt.Key.Key_Up in self.keys
         self.vy += 0.2                        
-        self.vx *= 0.98                       
-        self.vy *= 0.98
+        self.vx *= 0.99                       
+        self.vy *= 0.99
 
         self.x += self.vx
         self.y += self.vy
@@ -85,18 +85,23 @@ class Rocket(QWidget):
         floor = self.screen().availableGeometry().height() - SIZE + 80
         if self.y > floor:
             self.y = floor
-            self.vx *= 0.95
-            self.angle *= 0.7
-            if self.vy > 10:
-                self.vy = -self.vy * 0.8    
+            if self.vy > 3:
+                self.vy = -self.vy * 0.6    
+                self.y -= 1 
             else:
-                self.vy = 0                 
+                self.vy = 0 
+            self.vx *= 0.95
+            
+            self.angle *= 0.7
+                
         self.move(int(self.x), int(self.y))
         self.update()
         if self.debug:
             print(self.angle)
             print(self.y)
             print(self.x)
+            print(self.vx)
+            print(self.vy)
             print("\n")
             print("\n")
 
@@ -108,7 +113,7 @@ class Rocket(QWidget):
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor("#ff0800"))
         if self.thrusting:
-            length = random.randint(30, 60)          # gitgel
+            length = random.randint(10, 80)          # gitgel
             p.setBrush(QColor("#ff8a1f"))
             p.drawPolygon(QPolygonF([QPointF(-18, 40), QPointF(18, 40), QPointF(0, 40 + length)]))
         p.setBrush(QColor("#ff0800"))
