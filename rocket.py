@@ -17,7 +17,7 @@ class Rocket(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.resize(SIZE, SIZE)
         rad=1
-
+        self.debug = False
         self.x, self.y = 400.0, 300.0
         self.vx, self.vy = 0.0, 0.0
         self.angle = 0.0
@@ -37,6 +37,8 @@ class Rocket(QWidget):
         if not event.isAutoRepeat():
             self.keys.discard(event.key())
 
+
+
     def focusOutEvent(self, event):
         self.keys.clear()
 
@@ -54,6 +56,10 @@ class Rocket(QWidget):
             rad = math.radians(self.angle)
             self.vx += math.sin(rad) * 0.5
             self.vy -= math.cos(rad) * 0.5
+            tab_down = Qt.Key.Key_Tab in self.keys
+            if tab_down and not self.tab_was_down:
+                    self.debug = not self.debug
+            self.tab_was_down = tab_down
 
         self.vy += 0.2                        
         self.vx *= 0.98                       
@@ -67,14 +73,16 @@ class Rocket(QWidget):
             self.y = floor
             self.vx *= 0.95
             self.vy = 0
+            self.angle *=0.7
 
         self.move(int(self.x), int(self.y))
         self.update()
-        print(self.angle)
-        print(self.y)
-        print(self.x)
-        print("\n")
-        print("\n")
+        if self.debug:
+            print(self.angle)
+            print(self.y)
+            print(self.x)
+            print("\n")
+            print("\n")
 
     def paintEvent(self, event):
         p = QPainter(self)
@@ -92,4 +100,3 @@ if __name__ == "__main__":
     rocket = Rocket()
     rocket.show()
     sys.exit(app.exec())
-
