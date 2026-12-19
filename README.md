@@ -1,8 +1,8 @@
 its a desktop rocket. fly with arrow keys, land it on your taskbar and close with esc
 todo:
-- [ ] dont fly off from screen
-- [ ] clean unusued xy
-- [ ] remove debug prints
+- [ x] dont fly off from screen
+- [x ] clean unusued xy
+- [x] remove debug prints if not prompted
 - [ ] add flame
 - [ ] add shooting mechanics
 - [ ] add astreoids
