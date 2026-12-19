@@ -56,10 +56,10 @@ class Rocket(QWidget):
             rad = math.radians(self.angle)
             self.vx += math.sin(rad) * 0.5
             self.vy -= math.cos(rad) * 0.5
-            tab_down = Qt.Key.Key_Tab in self.keys
-            if tab_down and not self.tab_was_down:
-                    self.debug = not self.debug
-            self.tab_was_down = tab_down
+        tab_down = Qt.Key.Key_Tab in self.keys
+        if tab_down and not self.tab_was_down:
+            self.debug = not self.debug
+        self.tab_was_down = tab_down
 
         self.vy += 0.2                        
         self.vx *= 0.98                       
