@@ -1,7 +1,7 @@
 
 import math
 import sys
-
+import random
 from PyQt6.QtCore import QPointF, Qt, QTimer
 from PyQt6.QtGui import QColor, QPainter, QPolygonF
 from PyQt6.QtWidgets import QApplication, QWidget
@@ -60,21 +60,37 @@ class Rocket(QWidget):
         if tab_down and not self.tab_was_down:
             self.debug = not self.debug
         self.tab_was_down = tab_down
-
+        self.thrusting = Qt.Key.Key_Up in self.keys
         self.vy += 0.2                        
         self.vx *= 0.98                       
         self.vy *= 0.98
 
         self.x += self.vx
         self.y += self.vy
+        geo = self.screen().availableGeometry()
+        pad = 60    #ekran ve roket arasi mesafe
+
+        if self.x < geo.left() - pad:
+            self.x = geo.left() - pad
+            self.vx = -self.vx * 0.8
+        if self.x > geo.right() - SIZE + pad:
+            self.x = geo.right() - SIZE + pad
+            self.vx = -self.vx * 0.8
+        if self.y < geo.top() - pad:
+            self.y = geo.top() - pad
+            self.vy = -self.vy * 0.8    
+
+
 
         floor = self.screen().availableGeometry().height() - SIZE + 80
-        if self.y > floor:                    
+        if self.y > floor:
             self.y = floor
             self.vx *= 0.95
-            self.vy = 0
-            self.angle *=0.7
-
+            self.angle *= 0.7
+            if self.vy > 10:
+                self.vy = -self.vy * 0.8    
+            else:
+                self.vy = 0                 
         self.move(int(self.x), int(self.y))
         self.update()
         if self.debug:
@@ -91,7 +107,11 @@ class Rocket(QWidget):
         p.rotate(self.angle)
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor("#ff0800"))
-
+        if self.thrusting:
+            length = random.randint(30, 60)          # gitgel
+            p.setBrush(QColor("#ff8a1f"))
+            p.drawPolygon(QPolygonF([QPointF(-18, 40), QPointF(18, 40), QPointF(0, 40 + length)]))
+        p.setBrush(QColor("#ff0800"))
         p.drawPolygon(QPolygonF([QPointF(0, -60), QPointF(30, 40), QPointF(-30, 40)]))
 
 
