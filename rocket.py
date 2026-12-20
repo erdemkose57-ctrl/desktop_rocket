@@ -35,7 +35,7 @@ class Rocket(QWidget):
         self.z_was_down = False
     def keyPressEvent(self, event):
         if event.key() == Qt.Key.Key_Escape:
-            self.close()
+            QApplication.quit()
         self.keys.add(event.key())
 
     def keyReleaseEvent(self, event):
@@ -141,11 +141,76 @@ class Rocket(QWidget):
         p.setBrush(QColor("#ff0800"))
         p.drawPolygon(QPolygonF([QPointF(0, -60), QPointF(30, 40), QPointF(-30, 40)]))
 
+        
+
+class Asteroid(QWidget):
+    def __init__(self, radius=None):
+        super().__init__()
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint
+                            | Qt.WindowType.WindowStaysOnTopHint
+                            | Qt.WindowType.WindowTransparentForInput)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+
+        self.radius = radius if radius else random.randint(30, 60)
+        self.size = self.radius * 2 + 10       
+        self.resize(self.size, self.size)
+
+
+        geo = QApplication.primaryScreen().availableGeometry()
+        self.x = random.uniform(geo.left(), geo.right() - self.size)
+        self.y = random.uniform(geo.top(), geo.bottom() - self.size)
+
+
+        self.vx = random.uniform(-3, 3)
+        self.vy = random.uniform(-3, 3)
+        self.angle = 0.0
+        self.spin = random.uniform(-2, 2)
+
+        self.points = []
+        for i in range(10):
+            a = math.radians(i * 36)                       # 10 derece
+            r = random.uniform(0.7, 1.0) * self.radius     # bilmem
+            self.points.append(QPointF(math.sin(a) * r, -math.cos(a) * r))
+
+        self.move(int(self.x), int(self.y))
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.tick)
+        self.timer.start(16)
+
+    def tick(self):
+        self.x += self.vx
+        self.y += self.vy
+        self.angle += self.spin
+
+        geo = self.screen().geometry()
+        if self.x > geo.right():
+            self.x = geo.left() - self.size
+        if self.x < geo.left() - self.size:
+            self.x = geo.right()
+        if self.y > geo.bottom():
+            self.y = geo.top() - self.size
+        if self.y < geo.top() - self.size:
+            self.y = geo.bottom()
+
+        self.move(int(self.x), int(self.y))
+        self.update()
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.translate(self.size / 2, self.size / 2)
+        p.rotate(self.angle)
+        p.setPen(QColor("#4a4f57"))
+        p.setBrush(QColor("#8a8f98"))
+        p.drawPolygon(QPolygonF(self.points))
 
 if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    rocket = Rocket()
-    rocket.show()
-    rocket.raise_()
-    rocket.activateWindow()
-    sys.exit(app.exec())
+     app = QApplication(sys.argv)
+     rocket = Rocket()
+     rocket.show()
+     asteroids = [Asteroid() for _ in range(4)]   # must stay in a variable!
+     for a in asteroids:
+         a.show()
+     sys.exit(app.exec())
+
