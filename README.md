@@ -3,7 +3,8 @@ todo:
 - [x] dont fly off from screen
 - [x] clean unusued xy
 - [x] remove debug prints if not prompted
-- [ ] add flame
+- [x] add flame
 - [ ] add shooting mechanics
 - [ ] add astreoids
 - [ ] add your windows as the astroids
+- [ ] make randomized flame colors
