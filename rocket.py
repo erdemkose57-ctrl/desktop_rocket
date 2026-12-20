@@ -64,8 +64,8 @@ class Rocket(QWidget):
                 self.vy -= math.cos(rad) * self.speedmultiplier
                 if self.speedmultiplier < 1.5:
                     self.speedmultiplier += 0.005
-                if self.spinmultiplier < 3.0:
-                    self.spinmultiplier += 0.01
+                if self.spinmultiplier < 2.0:
+                    self.spinmultiplier += 0.001
             else:
                 rad = math.radians(self.angle)
                 self.vx += math.sin(rad) * 0.5
@@ -82,7 +82,7 @@ class Rocket(QWidget):
         self.tab_was_down = tab_down
         self.thrusting = Qt.Key.Key_Up in self.keys
         self.vy += 0.2                        
-        self.vx *= 0.99                       
+        self.vx *= 0.97                       
         self.vy *= 0.99
 
         self.x += self.vx
@@ -114,7 +114,7 @@ class Rocket(QWidget):
             else:
                 self.vy = 0 
             self.vx *= 0.95
-            if self.y >= floor and self.vx < 1:
+            if self.y >= floor and abs(self.vx) < 1:
                 self.angle *= 0.7
         self.move(int(self.x), int(self.y))
         self.update()
@@ -184,18 +184,22 @@ class Asteroid(QWidget):
         self.angle += self.spin
 
         geo = self.screen().geometry()
-        if self.x > geo.right():
-            self.x = geo.left() - self.size
-        if self.x < geo.left() - self.size:
-            self.x = geo.right()
-        if self.y > geo.bottom():
-            self.y = geo.top() - self.size
-        if self.y < geo.top() - self.size:
-            self.y = geo.bottom()
+        pad = 10    # noo
+        if self.x < geo.left() - pad:
+            self.x = geo.left() - pad
+            self.vx = -self.vx
+        if self.x > geo.right() - self.size + pad:
+            self.x = geo.right() - self.size + pad
+            self.vx = -self.vx
+        if self.y < geo.top() - pad:
+            self.y = geo.top() - pad
+            self.vy = -self.vy
+        if self.y > geo.bottom() - self.size + pad:
+            self.y = geo.bottom() - self.size + pad
+            self.vy = -self.vy
 
         self.move(int(self.x), int(self.y))
         self.update()
-
     def paintEvent(self, event):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
