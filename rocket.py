@@ -18,7 +18,7 @@ class Rocket(QWidget):
                             | Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.resize(SIZE, SIZE)
-
+        self.spinmultiplier = 1.0
         self.debug = False
         self.x, self.y = 400.0, 300.0
         self.vx, self.vy = 0.0, 0.0
@@ -54,9 +54,9 @@ class Rocket(QWidget):
         self.move(int(self.x), int(self.y))
         self.update()
         if Qt.Key.Key_Left in self.keys:
-            self.angle -= 4
+            self.angle -= 4*self.spinmultiplier
         if Qt.Key.Key_Right in self.keys:
-            self.angle += 4
+            self.angle += 4*self.spinmultiplier
         if Qt.Key.Key_Up in self.keys:        
             if Qt.Key.Key_Shift in self.keys:
                 rad = math.radians(self.angle)
@@ -64,11 +64,14 @@ class Rocket(QWidget):
                 self.vy -= math.cos(rad) * self.speedmultiplier
                 if self.speedmultiplier < 1.5:
                     self.speedmultiplier += 0.005
+                if self.spinmultiplier < 3.0:
+                    self.spinmultiplier += 0.01
             else:
                 rad = math.radians(self.angle)
                 self.vx += math.sin(rad) * 0.5
-                self.vy -= math.cos(rad) * 0.5
+                self.vy -= math.cos(rad) * 0.5 
                 self.speedmultiplier = 0.3
+                self.spinmultiplier = 1.0
 
 
 
