@@ -111,7 +111,7 @@ class Rocket(QWidget):
             else:
                 self.vy = 0 
             self.vx *= 0.95
-            if self.y >= floor:
+            if self.y >= floor and self.vx < 1:
                 self.angle *= 0.7
         self.move(int(self.x), int(self.y))
         self.update()
