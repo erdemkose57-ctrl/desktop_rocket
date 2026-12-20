@@ -2,6 +2,8 @@
 import math
 import sys
 import random
+import time
+from PyQt6.QtGui import QCursor
 from PyQt6.QtCore import QPointF, Qt, QTimer
 from PyQt6.QtGui import QColor, QPainter, QPolygonF
 from PyQt6.QtWidgets import QApplication, QWidget
@@ -20,6 +22,7 @@ class Rocket(QWidget):
         self.debug = False
         self.x, self.y = 400.0, 300.0
         self.vx, self.vy = 0.0, 0.0
+        self.speedmultiplier = 0.5
         self.angle = 0.0
         self.keys = set()
         self.move(int(self.x), int(self.y))
@@ -53,9 +56,20 @@ class Rocket(QWidget):
         if Qt.Key.Key_Right in self.keys:
             self.angle += 4
         if Qt.Key.Key_Up in self.keys:        
-            rad = math.radians(self.angle)
-            self.vx += math.sin(rad) * 0.5
-            self.vy -= math.cos(rad) * 0.5
+            if Qt.Key.Key_Shift in self.keys:
+                rad = math.radians(self.angle)
+                self.vx += math.sin(rad) * self.speedmultiplier
+                self.vy -= math.cos(rad) * self.speedmultiplier
+                self.speedmultiplier += 0.1
+            else:
+                rad = math.radians(self.angle)
+                self.vx += math.sin(rad) * 0.5
+                self.vy -= math.cos(rad) * 0.5
+                self.speedmultiplier = 0.5
+
+
+
+
         tab_down = Qt.Key.Key_Tab in self.keys
         if tab_down and not self.tab_was_down:
             self.debug = not self.debug
@@ -69,7 +83,10 @@ class Rocket(QWidget):
         self.y += self.vy
         geo = self.screen().availableGeometry()
         pad = 60    #ekran ve roket arasi mesafe
-
+        z_down = Qt.Key.Key_Z in self.keys
+        self.z_was_down = z_down
+        if z_down:
+            QCursor.setPos(round((self.x+SIZE/2)+10), round(self.y+SIZE/2)-20)
         if self.x < geo.left() - pad:
             self.x = geo.left() - pad
             self.vx = -self.vx * 0.8
@@ -91,9 +108,9 @@ class Rocket(QWidget):
             else:
                 self.vy = 0 
             self.vx *= 0.95
-            
-            self.angle *= 0.7
-                
+            time.sleep(0.01)
+            if self.y >= floor:
+                self.angle *= 0.7
         self.move(int(self.x), int(self.y))
         self.update()
         if self.debug:
@@ -113,7 +130,7 @@ class Rocket(QWidget):
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor("#ff0800"))
         if self.thrusting:
-            length = random.randint(10, 80)          # gitgel
+            length = random.randint(10, round(self.speedmultiplier * 100))        # gitgel
             p.setBrush(QColor("#ff8a1f"))
             p.drawPolygon(QPolygonF([QPointF(-18, 40), QPointF(18, 40), QPointF(0, 40 + length)]))
         p.setBrush(QColor("#ff0800"))
