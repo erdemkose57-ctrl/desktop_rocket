@@ -5,6 +5,5 @@ todo:
 - [x] remove debug prints if not prompted
 - [x] add flame
 - [ ] add shooting mechanics
-- [ ] add astreoids
-- [ ] add your windows as the astroids
+- [x] add astreoids
 - [ ] make randomized flame colors
