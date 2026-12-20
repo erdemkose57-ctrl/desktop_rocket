@@ -146,4 +146,6 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     rocket = Rocket()
     rocket.show()
+    rocket.raise_()
+    rocket.activateWindow()
     sys.exit(app.exec())
